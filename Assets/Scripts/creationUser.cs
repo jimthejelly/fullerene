@@ -2,17 +2,17 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Xml;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UIElements;
+using Random = UnityEngine.Random;
 
 public class creationUser : MonoBehaviour
 {
-    /// <summary> First element added </summary>
-    public static GameObject head;
     /// <summary> Current object the camera is rotated around </summary>
     GameObject molecule;
     /// <summary> Current object mouse is interacting with </summary>
@@ -61,13 +61,13 @@ public class creationUser : MonoBehaviour
     /// <remarks>Used to keep the lone pairs visible even while editing the molecule </remarks>
     private int framesSinceMoleculeUpdated = 0; // used to keep the lone pairs visible even while editing the molecule
 
-    /// <summary> Dictionary for converting <see cref="Elements"/> to ids for saving and loading </summary>
-    private Dictionary<Elements, string> atomIDs = new Dictionary<Elements, string>();
-    /// <summary> Dictionary for converting ids to <see cref="Elements"/> for saving and loading </summary>
-    private Dictionary<string, Elements> IDToAtom = new Dictionary<string, Elements>();
+    /// <summary> Dictionary for converting <see cref="Element"/> to ids for saving and loading </summary>
+    private Dictionary<Element, string> atomIDs = new Dictionary<Element, string>();
+    /// <summary> Dictionary for converting ids to <see cref="Element"/> for saving and loading </summary>
+    private Dictionary<string, Element> IDToAtom = new Dictionary<string, Element>();
 
     /// <summary> The first <c> Element </c> to be connected with a new <c> Bond </c> </summary>
-    private Elements bondParent;
+    private Element bondParent;
 
     /// <summary>
     /// Initializes molecule.cml, <see cref="select"/>, and camera position
@@ -79,10 +79,12 @@ public class creationUser : MonoBehaviour
         stream.SetLength(0);
         stream.Close();
 
+        MoleculeManager.Init(GameObject.Find("moleculeBody"));
+
         // Initializes variables to effectively nothing
         select = GameObject.Find("Main Camera");
-        molecule = GameObject.Find("moleculeBody");
-        focus = GameObject.Find("moleculeBody").transform;
+        molecule = MoleculeManager.GetMolecule().gameObject;
+        focus = MoleculeManager.GetMolecule().gameObject.transform;
         
         // Initializes starting camera position
         transform.position = new Vector3(molecule.transform.position.x,molecule.transform.position.y+1,molecule.transform.position.z-4);
@@ -101,8 +103,8 @@ public class creationUser : MonoBehaviour
 
         // Initializes variables to effectively nothing
         select = GameObject.Find("Main Camera");
-        molecule = GameObject.Find("moleculeBody");
-        focus = GameObject.Find("moleculeBody").transform;
+        molecule = MoleculeManager.GetMolecule().gameObject;
+        focus = MoleculeManager.GetMolecule().gameObject.transform;
         
         // Initializes starting camera position
         transform.position = new Vector3(molecule.transform.position.x,molecule.transform.position.y+1,molecule.transform.position.z-4);
@@ -126,10 +128,10 @@ public class creationUser : MonoBehaviour
             float xChange = Input.GetAxis("Mouse X");
             float yChange = Input.GetAxis("Mouse Y");
 
-            Debug.Log("Mouse X: " + xChange + ", Mouse Y: " + yChange);
+            // Debug.Log("Mouse X: " + xChange + ", Mouse Y: " + yChange);
             
             Panning();
-            Debug.Log("PANNING");
+            // Debug.Log("PANNING");
         }
         
         HandleZoom();
@@ -144,17 +146,15 @@ public class creationUser : MonoBehaviour
         // If "s" key is pressed, save molecule
         if(Input.GetKeyDown("s")) {
             Debug.Log("Saving Molecule");
-            SaveMolecule();
+            // TODO: integrate with new molecule system
+            MoleculeFileIO.SaveMolecule(new FileInfo("./Assets/Resources/molecule.cml"), MoleculeManager.GetMolecule().gameObject);
         }
 
         // If "l" key is pressed, load molecule
         if(Input.GetKeyDown("l")) {
             Debug.Log("Loading Molecule");
-            LoadMolecule();
-            if(lonePairsVisible) {
-                HideLonePairs();
-                moleculeUpdated = true;
-            }
+            // TODO: integrate with new molecule system
+            MoleculeFileIO.LoadMolecule(new FileInfo("./Assets/Resources/molecule.cml"));
         }
 
         // if "p" key is pressed, toggle whether or not lone pairs are shown
@@ -173,7 +173,7 @@ public class creationUser : MonoBehaviour
         if(moleculeUpdated) {
             framesSinceMoleculeUpdated++;
             if(framesSinceMoleculeUpdated > molecule.transform.childCount) {
-                Debug.Log("up");
+                // Debug.Log("up");
                 DeleteLonePairs();
                 if(lonePairsVisible) {
                     SpawnLonePairs();
@@ -186,28 +186,21 @@ public class creationUser : MonoBehaviour
                 moleculeUpdated = false;
             }
         }
-        
-        // exert forces on all the atoms starting at the root and moving out
-        if(head != null) {
-            foreach(Transform element in molecule.transform) {
-                if(element.CompareTag("Element")) {
-                    element.GetComponent<Elements>().CalculateForceVector();
-                }
-                else if(element.CompareTag("Lone Pair")) {
-                    element.GetComponent<LonePairs>().CalculateForceVector();
-                }
-                
-            }
-            head.GetComponent<Elements>().UpdatePosition();
-            foreach(Transform element in molecule.transform) {
-                if(element.CompareTag("Lone Pair")) {
-                    element.GetComponent<LonePairs>().UpdatePosition();
-                }
-                else if(element.CompareTag("Bond")) {
-                    element.GetComponent<Bonds>().UpdatePosition();
-                }
-            }
+
+        Molecule molecule_ = MoleculeManager.GetMolecule();
+
+        List<Element> elements = molecule_.GetComponentsInChildren<Element>().ToList();
+
+        if (elements.Count > 0)
+        {
+
+            Vector3 totalPosition = Vector3.zero;
+            foreach (Element element in elements) totalPosition += element.transform.position;
+            Vector3 averagePosition = totalPosition / elements.Count;
+            foreach (Element element in elements) element.transform.position -= averagePosition;
+
         }
+
     }
 
     /// <summary>
@@ -235,12 +228,12 @@ public class creationUser : MonoBehaviour
     }
 
     /// <summary>
-    /// Spawns <see cref="LonePairs"/> around each <see cref="Elements"/>
+    /// Spawns <see cref="LonePairs"/> around each <see cref="Element"/>
     /// </summary>
     void SpawnLonePairs() {
         foreach(Transform item in molecule.transform) {
             if(item.tag.Equals("Element")) {
-                item.gameObject.GetComponent<Elements>().ShowLonePairs();
+                // item.gameObject.GetComponent<Elements>()?.ShowLonePairs();
             }
         }
         lonePairsVisible = true;
@@ -257,105 +250,7 @@ public class creationUser : MonoBehaviour
         }
 
     }
-
-    /// <summary>
-    /// Saves the molecule into <c>./Assets/Resources/molecule.cml</c>
-    /// </summary>
-    void SaveMolecule() {
-        if(molecule.transform.childCount == 0) {
-            Debug.Log("No molecule to save!");
-            return;
-        }
-        XmlTextWriter writer = new XmlTextWriter("./Assets/Resources/molecule.cml", null);
-        writer.WriteStartDocument();
-
-        writer.Formatting = Formatting.Indented;
-        writer.Indentation = 4;
-
-        writer.WriteStartElement("molecule");
-
-        writer.WriteStartElement("atomArray");
-
-        atomIDs = new Dictionary<Elements, string>();
-        IDToAtom = new Dictionary<string, Elements>();
-        int count = 1;
-        foreach(Transform item in molecule.transform) {
-            if(item.tag.Equals("Element")) {
-                atomIDs.Add(item.gameObject.GetComponent<Elements>(), "a" + count);
-                IDToAtom.Add("a" + count++, item.gameObject.GetComponent<Elements>());
-                writer.WriteStartElement("atom");
-                writer.WriteAttributeString("id", atomIDs[item.gameObject.GetComponent<Elements>()]);
-                writer.WriteAttributeString("elementType", ((ElementSymbols)(item.gameObject.GetComponent<Elements>().protons)).ToString("F"));
-                writer.WriteAttributeString("x3", item.position.x.ToString());
-                writer.WriteAttributeString("y3", item.position.y.ToString());
-                writer.WriteAttributeString("z3", item.position.z.ToString());
-                writer.WriteEndElement(); // end of atom
-            }
-        }
-
-        writer.WriteEndElement(); // end of atomArray
-
-        writer.WriteStartElement("bondArray");
-
-        foreach(Transform item in molecule.transform) {
-            if(item.tag.Equals("Bond")) {
-                writer.WriteStartElement("bond");
-                writer.WriteAttributeString("atomRefs2", atomIDs[item.gameObject.GetComponent<Bonds>().parent] + " " + atomIDs[item.gameObject.GetComponent<Bonds>().child]);
-                writer.WriteAttributeString("order", (item.gameObject.GetComponent<Bonds>().bondOrder).ToString());
-                writer.WriteEndElement(); // end of bond
-            }
-        }
-        
-        writer.WriteEndElement(); // end of bondArray
-
-        writer.WriteEndElement(); // end of molecule
-
-        writer.WriteEndDocument();
-        writer.Close();
-    }
-
-    /// <summary>
-    /// Loads a molecule from <c>./Assets/Resources/molecule.cml</c>
-    /// </summary>
-    /// <remarks>
-    /// Only works if the molecule hasn't changed since loading into the file as all it does is move the <see cref="Elements"/> around
-    /// </remarks>
-    void LoadMolecule() {
-        if(atomIDs.Count == 0) {
-            Debug.Log("no IDs stored");
-            return;
-        }
-        // move atoms into place
-        XmlTextReader reader = new XmlTextReader("./Assets/Resources/molecule.cml");
-        while(reader.Read()) {
-            if(reader.NodeType == XmlNodeType.Element) {
-                if(reader.Name.Equals("atom")) {
-                    IDToAtom[reader.GetAttribute("id")].transform.position = new Vector3(
-                        float.Parse(reader.GetAttribute("x3")), float.Parse(reader.GetAttribute("y3")), float.Parse(reader.GetAttribute("z3")));
-                }
-            }
-        }
-        reader.Close();
-
-        // move bonds
-        foreach(Transform item in molecule.transform) {
-            if(item.tag.Equals("Bond")) {
-                // setting bond position
-                Vector3 parentPos = item.gameObject.GetComponent<Bonds>().parent.transform.position;
-                Vector3 childPos = item.gameObject.GetComponent<Bonds>().child.transform.position;
-                Debug.Log(parentPos + " " + childPos);
-                item.position = new Vector3((parentPos.x + childPos.x) / 2, (parentPos.y + childPos.y) / 2, (parentPos.z + childPos.z) / 2);
-
-                // setting bond rotation
-                item.LookAt(parentPos);
-                item.Rotate(90, 0, 0);
-
-                // setting bond length
-                item.localScale = new Vector3(0.15f, Mathf.Sqrt(
-                    Mathf.Pow(parentPos.x - childPos.x, 2) + Mathf.Pow(parentPos.y - childPos.y, 2) + Mathf.Pow(parentPos.z - childPos.z, 2)) / 2, 0.15f);
-            }
-        }
-    }
+    
     /// <summary>
     /// Uses the number bar to reset the camera position
     /// </summary>
@@ -387,7 +282,7 @@ public class creationUser : MonoBehaviour
     /// Rotates the camera around the center point
     /// </summary>
     void Turning() {
-        Debug.Log("turn");
+        // Debug.Log("turn");
         float xChange = Input.GetAxis("Mouse X") * turnSpeed * Time.deltaTime;
         float yChange = Input.GetAxis("Mouse Y") * turnSpeed * Time.deltaTime;
 
@@ -400,7 +295,7 @@ public class creationUser : MonoBehaviour
     /// Pans the camera
     /// </summary>
     void Panning() {
-        Debug.Log("pan");
+        // Debug.Log("pan");
         // Get the mouse movement deltas in screen space
         float xChange = Input.GetAxis("Mouse X") * PanSpeed * Time.deltaTime;
         float yChange = Input.GetAxis("Mouse Y") * PanSpeed * Time.deltaTime;
@@ -414,7 +309,7 @@ public class creationUser : MonoBehaviour
         // Update the camera's position with the new pan offset
         transform.position = focus.position - (transform.forward * zoom) + panOffset;
 
-        Debug.Log("Camera Position: " + transform.position);  // Debug to track camera position changes
+        // Debug.Log("Camera Position: " + transform.position);  // Debug to track camera position changes
     }
 
     /// <summary>
@@ -441,48 +336,33 @@ public class creationUser : MonoBehaviour
                 if(select.CompareTag("Element")) {
                     // If bondParent is null, set it
                     if(bondParent == null) {
-                        bondParent = select.GetComponent<Elements>();
+                        bondParent = select.GetComponent<Element>();
                         Debug.Log("bonding " + bondParent.name);
                     }
-                    else if(select.GetComponent<Elements>().Equals(bondParent)) { // If bondParent == select, cancel bonding
+                    else if(select.GetComponent<Element>().Equals(bondParent)) { // If bondParent == select, cancel bonding
                         bondParent = null;
                         Debug.Log("cancelling bond");
                     }
                     else { // else make the bond between bondParent and select
                            // If bondParent and select can bond more, bond them
-                        if(select.GetComponent<Elements>().CanBondMore() && bondParent.CanBondMore()) {
+                        
+                        // TODO: reimplement this check
+                        
+                        // if(select.GetComponent<Elements>().CanBondMore() && bondParent.CanBondMore()) {
                             // If select and bondParent are already bonded, skip bonding
                             bool bonded = false;
-                            foreach(Tuple<GameObject, GameObject> neighbor in select.GetComponent<Elements>().GetNeighbors()) {
-                                if(neighbor.Item2.GetComponent<Elements>().Equals(bondParent)) {
+                            foreach(Element neighbor in MoleculeManager.GetMolecule().GetNeighbors(select.GetComponent<Element>())) {
+                                if(neighbor.Equals(bondParent)) {
                                     bonded = true;
                                 }
                             }
                             if(!bonded) { // if select and bondParent are not already bonded
-                                float radius = bondParent.covalentRadius + select.GetComponent<Elements>().covalentRadius;
-                                GameObject cyl = AssetDatabase.LoadAssetAtPath("Assets/Resources/SingleBond.prefab", typeof(GameObject)) as GameObject;
-                                GameObject cylClone = Instantiate(cyl, Vector3.zero, Quaternion.identity);
-                                cylClone.transform.localScale = new Vector3(0.15f, radius / 2, 0.15f);
-                                cylClone.transform.SetParent(GameObject.Find("moleculeBody").transform, true);
-                                cylClone.name = cylClone.name + " " + spawnCount;
-                                spawnCount++;
-
-                                select.GetComponent<Elements>().UpdateElectrons(1);
-                                bondParent.UpdateElectrons(1);
-                                select.GetComponent<Elements>().bondCount++;
-                                select.GetComponent<Elements>() .bondOrders++;
-                                bondParent.bondCount++;
-                                bondParent.bondOrders++;
-
-                                cylClone.GetComponent<Bonds>().SetElements(bondParent, select.GetComponent<Elements>());
-                                cylClone.GetComponent<Bonds>().UpdatePosition();
-
-                                bondParent.GetNeighbors().Add(new Tuple<GameObject, GameObject>(cylClone, select));
-                                select.GetComponent<Elements>().GetNeighbors().Add(new Tuple<GameObject, GameObject>(cylClone, bondParent.gameObject));
+                                
+                                MoleculeManager.GetMolecule().CreateBond(bondParent, select.GetComponent<Element>(), 1);
 
                                 bondParent = null;
                             }
-                        }
+                        // }
                     }
                 }
             }
@@ -577,8 +457,10 @@ public class creationUser : MonoBehaviour
             if (Physics.Raycast(ray, out hit)) {
                 if(!Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftShift)) {
                     if(hit.transform.tag.Equals("Element")) {
-                        Elements script = hit.collider.gameObject.GetComponent<Elements>();
-                        script.SpawnElement(spawnCount);
+                        Element script = hit.collider.gameObject.GetComponent<Element>();
+                        Element element = MoleculeUtil.CreateElementInstance(selectElement.element);
+                        element.gameObject.name = selectElement.element + " " + (int)Random.Range(0f, 10000f);
+                        MoleculeManager.GetMolecule().AddElement(script, element);
                         spawnCount++;
                         moleculeUpdated = true;
                     }
@@ -590,12 +472,12 @@ public class creationUser : MonoBehaviour
                         moleculeUpdated = true;
                     }
                     else {
-                        Debug.Log("clicked neither a bond nor an element");
+                        // Debug.Log("clicked neither a bond nor an element");
                     }
                 }
                 else if(Input.GetKey(KeyCode.LeftShift)){
-                    Elements script = hit.collider.gameObject.GetComponent<Elements>();
-                    script.DeleteElement();
+                    Element script = hit.collider.gameObject.GetComponent<Element>();
+                    MoleculeManager.GetMolecule().RemoveElement(script);
                     moleculeUpdated = true;
                 }
             }

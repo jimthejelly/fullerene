@@ -8,7 +8,7 @@ public class moleculeSingleton : MonoBehaviour {
     public static GameObject Instance {
         get {
                 if (_Instance == null) {
-                    _Instance = GameObject.Find("moleculeBody");
+                    _Instance = MoleculeManager.GetMolecule().gameObject;
                     DontDestroyOnLoad(_Instance.gameObject);
                 }
                 return _Instance;

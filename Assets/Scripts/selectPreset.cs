@@ -37,7 +37,7 @@ public class selectPreset : MonoBehaviour
             Debug.Log("Not here" + path);
         }
         path = AssetDatabase.GenerateUniqueAssetPath(path);
-        PrefabUtility.SaveAsPrefabAsset(GameObject.Find("moleculeBody"), path, out success);
+        PrefabUtility.SaveAsPrefabAsset(MoleculeManager.GetMolecule().gameObject, path, out success);
 
         if (success) {
             Debug.Log("yippe");
@@ -51,7 +51,7 @@ public class selectPreset : MonoBehaviour
     // public void getPreset() {
     // //     preset = "Preset " + presetNumber;
     // //    GameObject obj = PrefabUtility.LoadPrefabContents("Assets/Resources/Presets/" + preset + ".prefab");
-    // //    GameObject clone = GameObject.Find("moleculeBody");
+    // //    GameObject clone = MoleculeManager.GetMolecule().gameObject;
     // //    Instantiate(obj, transform.position, transform.rotation);
     // //    clone = obj;
     

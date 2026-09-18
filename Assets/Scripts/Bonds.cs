@@ -8,10 +8,10 @@ public class Bonds : MonoBehaviour
 {
     /// <summary> 1, 2, or 3 depending on if this <c> Bond </c> is a single, double, or triple bond respectively</summary>
     public int bondOrder;
-    /// <summary> The parent <see cref="Elements"/> of this <c> Bond </c></summary>
-    public Elements parent;
-    /// <summary> The child <see cref="Elements"/> of this <c> Bond </c></summary>
-    public Elements child;
+    /// <summary> The parent <see cref="Element"/> of this <c> Bond </c></summary>
+    public Element parent;
+    /// <summary> The child <see cref="Element"/> of this <c> Bond </c></summary>
+    public Element child;
 
     /// <summary>
     /// Start is called before the first frame update and initializes the materials of the bond
@@ -32,12 +32,12 @@ public class Bonds : MonoBehaviour
     {}
 
     /// <summary>
-    /// Sets the parent and child <see cref="Elements"/> this Bond connects
+    /// Sets the parent and child <see cref="Element"/> this Bond connects
     /// </summary>
-    /// <param name="p">The parent <see cref="Elements"/> of this <c> Bond </c></param>
-    /// <param name="c">The child <see cref="Elements"/> of this <c> Bond </c></param>
-    public void SetElements(Elements p, Elements c) {
-        Debug.Log("parent: " + p.name + "   child: " + c.name);
+    /// <param name="p">The parent <see cref="Element"/> of this <c> Bond </c></param>
+    /// <param name="c">The child <see cref="Element"/> of this <c> Bond </c></param>
+    public void SetElements(Element p, Element c) {
+        // Debug.Log("parent: " + p.name + "   child: " + c.name);
         parent = p;
         child = c;
     }
@@ -49,6 +49,8 @@ public class Bonds : MonoBehaviour
     /// </summary>
     /// <param name="num">The "construction ID" or number next to the name in the Hierarchy View</param>
     public void CycleBondOrder(int num) {
+        // TODO: replace this whole function
+        /*
         int newOrder = bondOrder + 1;
         if(bondOrder == 3) {
             newOrder = 1;
@@ -63,7 +65,7 @@ public class Bonds : MonoBehaviour
         }
 
         // loading new bond asset
-        Debug.Log("new order " + newOrder);
+        // Debug.Log("new order " + newOrder);
         GameObject obj = null;
         if(newOrder == 1) {
             obj = AssetDatabase.LoadAssetAtPath("Assets/Resources/SingleBond.prefab", typeof(GameObject)) as GameObject;
@@ -94,23 +96,6 @@ public class Bonds : MonoBehaviour
 
         // deleting this
         Destroy(gameObject);
-    }
-
-    /// <summary>
-    /// Updates the position and length of this <c> Bond </c> based on the locations of <see cref="parent"/> and <see cref="child"/> this frame
-    /// </summary>
-    public void UpdatePosition() {
-        // setting bond position
-        Vector3 parentPos = parent.transform.position;
-        Vector3 childPos = child.transform.position;
-        transform.position = new Vector3((parentPos.x + childPos.x) / 2, (parentPos.y + childPos.y) / 2, (parentPos.z + childPos.z) / 2);
-
-        // setting bond rotation
-        transform.LookAt(parentPos);
-        transform.Rotate(90, 0, 0);
-
-        // setting bond length
-        transform.localScale = new Vector3(0.15f, Mathf.Sqrt(
-            Mathf.Pow(parentPos.x - childPos.x, 2) + Mathf.Pow(parentPos.y - childPos.y, 2) + Mathf.Pow(parentPos.z - childPos.z, 2)) / 2, 0.15f);
+        */
     }
 }

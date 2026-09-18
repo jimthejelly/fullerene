@@ -20,7 +20,7 @@ public class makeAMolecule : MonoBehaviour
 
     private GameObject currentMol;
 
-    private Elements currMolRep;
+    private Element currMolRep;
 
     // private int[] usedMols = new int[100]; meant to store which molecules have been prompted before, but maybe unnecessary?
 
@@ -48,7 +48,7 @@ public class makeAMolecule : MonoBehaviour
             myText.color = Color.black;
         }
 
-        GameObject molecule = GameObject.Find("moleculeBody");
+        GameObject molecule = MoleculeManager.GetMolecule().gameObject;
         GameObject currentMol = molecule;
         if(creationMenu.molMini == true) {
             myText.color = Color.white;
@@ -105,9 +105,9 @@ public class makeAMolecule : MonoBehaviour
     }
 
     // builds the hidden molecule that the checked molecule will compare against (NOT CURRENTLY WORKING)
-    private Elements BuildMol(String molName)
+    private Element BuildMol(String molName)
     {
-        Elements root = new Elements();
+        Element root = new Element();
 
         return root;
     }
@@ -115,9 +115,9 @@ public class makeAMolecule : MonoBehaviour
     // Helper function that tries all starting points
     private bool MolIsCorrect(GameObject molecule){
         // Todo
-        Elements[] elements = molecule.GetComponents<Elements>();
-        HashSet<Elements> empty = new HashSet<Elements>();
-        foreach (Elements i in elements)
+        Element[] elements = molecule.GetComponents<Element>();
+        HashSet<Element> empty = new HashSet<Element>();
+        foreach (Element i in elements)
         {
             if (ChildrenAreCorrect(i, currMolRep,empty))
             {
@@ -128,8 +128,10 @@ public class makeAMolecule : MonoBehaviour
         
     }
     // Loops through the children from the root
-    private bool ChildrenAreCorrect(Elements root0, Elements root1, HashSet<Elements> alreadyChecked){
+    private bool ChildrenAreCorrect(Element root0, Element root1, HashSet<Element> alreadyChecked){
 
+        // TODO: reimplement this function
+        /*
         ElementsComparer EC = new ElementsComparer();
         if (!EC.Equals(root0, root1) || root0.GetComponents<Elements>().Length != root1.GetComponents<Elements>().Length) return false;
 
@@ -150,11 +152,14 @@ public class makeAMolecule : MonoBehaviour
             }
             if (!couldMatch) return false;
         }
+        */
         return true;
     }
 
-    private bool ElementSetContains(HashSet<Elements> set, Elements element)
+    private bool ElementSetContains(HashSet<Element> set, Element element)
     {
+        // TODO: reimplement this function
+        /*
         ElementsComparer EC = new ElementsComparer();
         bool allEqual = false;
         foreach (Elements x in set)
@@ -165,5 +170,7 @@ public class makeAMolecule : MonoBehaviour
             
         } 
         return allEqual;
+        */
+        return true;
     }
 }
