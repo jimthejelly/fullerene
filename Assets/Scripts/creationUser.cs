@@ -189,7 +189,7 @@ public class creationUser : MonoBehaviour
 
         Molecule molecule_ = MoleculeManager.GetMolecule();
 
-        List<Element> elements = molecule_.GetComponentsInChildren<Element>().ToList();
+        List<Element> elements = molecule_.GetElements().ToList();
 
         if (elements.Count > 0)
         {

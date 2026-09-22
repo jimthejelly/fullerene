@@ -1,13 +1,16 @@
 #nullable enable
+using System;
 using System.Linq;
 using UnityEngine;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 public static class ElementForce
 {
 
     private const float FACTOR_ELEMENT_ELEMENT = 1.0f;
-    private const float FACTOR_ELEMENT_LONEPAIR = 0.2f;
-    private const float FACTOR_LONEPAIR_LONEPAIR = 0.2f;
+    private const float FACTOR_ELEMENT_LONEPAIR = 0.05f;
+    private const float FACTOR_LONEPAIR_LONEPAIR = 0.0025f;
 
     private static float LennardJonesPotential(float epsilon, float sigma, float r)
         => 4 * epsilon * (Mathf.Pow(sigma / r, 12) - Mathf.Pow(sigma / r, 6));
@@ -39,8 +42,7 @@ public static class ElementForce
     public static Vector3 CalculateElementForceVector(Molecule molecule, Element element) {
         Vector3 forceVector = Vector3.zero;
 
-        foreach (Element otherElement in molecule.gameObject.GetComponentsInChildren<Element>()
-                     .Where(e => e != element))
+        foreach (Element otherElement in molecule.GetElements().Where(e => e != element))
         {
             Bonds? bond = molecule.GetBond(element, otherElement);
             if (bond)
@@ -70,7 +72,7 @@ public static class ElementForce
                 float eps = Mathf.Sqrt(element.epsilon * otherElement.epsilon);
                 float sig = (element.sigma + otherElement.sigma) / 2;
 
-                float force = FACTOR_ELEMENT_ELEMENT * GetLJPotentialGradient(eps, sig, r);
+                float force = FACTOR_ELEMENT_ELEMENT * 2 * GetLJPotentialGradient(eps, sig, 2 * r);
                 
                 Vector3 forceDirection = otherElement.transform.position - element.transform.position;
                 forceDirection.Normalize();
@@ -79,8 +81,7 @@ public static class ElementForce
             }
         }
 
-        foreach (LonePairs lonePair in molecule.gameObject.GetComponentsInChildren<LonePairs>()
-                     .Where(l => l.parent != element))
+        foreach (LonePairs lonePair in molecule.GetLonePairs().Where(l => l && l.parent != element))
         {
             
             float r = Vector3.Distance(element.transform.position, lonePair.transform.position);
@@ -108,9 +109,10 @@ public static class ElementForce
     /// </summary>
     public static Vector3 CalculateLonePairForceVector(Molecule molecule, LonePairs lonePair) {
         Vector3 forceVector = Vector3.zero;
+
+        if (!lonePair) return Vector3.zero;
         
-        foreach (Element element in molecule.gameObject.GetComponentsInChildren<Element>()
-                     .Where(e => e != lonePair.parent))
+        foreach (Element element in molecule.GetElements().Where(e => e != lonePair.parent))
         {
             
             float r = Vector3.Distance(lonePair.transform.position, element.transform.position);
@@ -126,15 +128,14 @@ public static class ElementForce
             
         }
 
-        foreach (LonePairs otherLonePair in molecule.gameObject.GetComponentsInChildren<LonePairs>()
-                     .Where(l => l != lonePair))
+        foreach (LonePairs otherLonePair in molecule.GetLonePairs().Where(l => l && l != lonePair))
         {
             
             float r = Vector3.Distance(lonePair.transform.position, otherLonePair.transform.position);
             float eps = Mathf.Sqrt(lonePair.epsilon * otherLonePair.epsilon);
             float sig = (lonePair.sigma + otherLonePair.sigma) / 2;
             
-            float force = FACTOR_LONEPAIR_LONEPAIR * -GetLJPotentialGradient(eps, sig, r);
+            float force = FACTOR_LONEPAIR_LONEPAIR * GetLJPotentialGradient(eps, sig, r);
 
             Vector3 forceDirection = otherLonePair.transform.position - lonePair.transform.position;
             if (forceDirection.magnitude == 0) continue;
@@ -154,26 +155,21 @@ public static class ElementForce
     /// <summary>
     /// Updates the position of this <c> Element </c> based on its <see cref="forceVector"/> for this frame
     /// </summary>
-    public static void UpdateElementPosition(Molecule molecule, Element element, Vector3 forceVector) {
+    public static void UpdateElementPosition(Molecule molecule, Element element, Vector3 forceVector, float deltaTime) {
         element.transform.position = Vector3.MoveTowards(element.transform.position,
-            element.transform.position - forceVector, forceVector.magnitude * Time.deltaTime);
+            element.transform.position - forceVector, forceVector.magnitude * deltaTime);
     }
 
     /// <summary>
     /// Updates the position of this <c> Lone Pair </c> based on its <see cref="forceVector"/> for this frame
     /// </summary>
-    public static void UpdateLonePairPosition(Molecule molecule, LonePairs lonePair, Vector3 forceVector)
+    public static void UpdateLonePairPosition(Molecule molecule, LonePairs lonePair, Vector3 forceVector, float deltaTime)
     {
         if (!lonePair.parent) return;
-        lonePair.transform.position = Vector3.MoveTowards(lonePair.transform.position, lonePair.transform.position - forceVector, forceVector.magnitude * Time.deltaTime);
-        if(Vector3.Distance(lonePair.transform.position, lonePair.parent.transform.position) > lonePair.parent.transform.localScale.x - 0.1f) {
-            //Debug.Log(Vector3.Distance(transform.position, parent.transform.position) + " " + parent.transform.localScale.x);
-            // Debug.Log(Vector3.Distance(lonePair.transform.position, lonePair.parent.transform.position) + " " + lonePair.parent.transform.localScale.x + " " + 
-            //           Vector3.MoveTowards(lonePair.transform.position, lonePair.parent.transform.position,
-            //               (Vector3.Distance(lonePair.transform.position, lonePair.parent.transform.position) + lonePair.parent.transform.localScale.x) * Time.deltaTime));
-            lonePair.transform.position = Vector3.MoveTowards(lonePair.transform.position, lonePair.parent.transform.position,
-                (Vector3.Distance(lonePair.transform.position, lonePair.parent.transform.position) + lonePair.parent.transform.localScale.x) * Time.deltaTime);
-        }
+        lonePair.transform.position -= forceVector * deltaTime;
+            
+        // snap lone pair to surface of atom
+        lonePair.transform.localPosition = lonePair.transform.localPosition.normalized * lonePair.parent.transform.localScale.x;
 
         // making lone pair face atom
         lonePair.transform.LookAt(lonePair.parent.transform);
@@ -185,7 +181,7 @@ public static class ElementForce
     /// <summary>
     /// Updates the position and length of this <c> Bond </c> based on the locations of <see cref="parent"/> and <see cref="child"/> this frame
     /// </summary>
-    public static void UpdateBondPosition(Molecule molecule, Bonds bond)
+    public static void UpdateBondPosition(Molecule molecule, Bonds bond, float deltaTime)
     {
         if (!bond.child || !bond.parent) return;
         // setting bond position
@@ -200,6 +196,64 @@ public static class ElementForce
         // setting bond length
         bond.transform.localScale = new Vector3(0.15f, Mathf.Sqrt(
             Mathf.Pow(parentPos.x - childPos.x, 2) + Mathf.Pow(parentPos.y - childPos.y, 2) + Mathf.Pow(parentPos.z - childPos.z, 2)) / 2, 0.15f);
+    }
+
+
+    public static void MoveObjectToIdealPosition(Molecule molecule, MonoBehaviour obj, Vector3 origin)
+    {
+
+        Vector3 bestVector = new Vector3(1.0f, 0.0f, 0.0f); // arbitrary default vector
+        float bestForce = float.PositiveInfinity;
+        float bestMaxDistance = 0.0f;
+        
+        // Iterate over 100 random vectors and pick the one that minimizes the force on the object.
+        // This isn't perfect, but it works fine for these purposes.
+        for (int i = 0; i < 100; i++)
+        {
+
+            float objDistance = obj switch
+            {
+                Element element => element.covalentRadius,
+                LonePairs lonePair => lonePair.parent.transform.localScale.x,
+                _ => throw new ArgumentException("Given object of invalid type (must be Element or LonePair)")
+            };
+            Vector3 testVector = origin + objDistance * new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+
+            obj.transform.position = testVector;
+
+            Vector3 testForceVector = obj switch
+            {
+                Element element => CalculateElementForceVector(molecule, element),
+                LonePairs lonePair => CalculateLonePairForceVector(molecule, lonePair)
+            };
+            float testForce = testForceVector.magnitude;
+            
+            // TODO: fix bug where object is sometimes placed very close to other elements
+
+            float minDistance = float.PositiveInfinity;
+            foreach (Element otherElement in molecule.GetElements())
+            {
+                if (obj is LonePairs lonePair && lonePair.parent == otherElement) continue;
+                if (obj is Element element && element == otherElement) continue;
+                float distance = Vector3.Distance(otherElement.transform.position, obj.transform.position);
+                if (distance < minDistance) minDistance = distance;
+            }
+
+            testForce -= minDistance;
+            
+            if (!float.IsNaN(testForce) && testForce < bestForce)
+            {
+                bestForce = testForce;
+                bestVector = testVector;
+                bestMaxDistance = minDistance;
+            }
+
+        }
+        
+        Debug.Log("best min distance: " + bestMaxDistance);
+        
+        obj.transform.position = bestVector;
+        
     }
     
 }

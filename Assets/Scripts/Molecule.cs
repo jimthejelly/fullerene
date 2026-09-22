@@ -11,6 +11,21 @@ using UnityEngine.Assertions;
 public class Molecule : MonoBehaviour
 {
 
+    /// <summary> An internal set of the <see cref="Element"/>s in this <see cref="Molecule"/>. </summary>
+    /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
+    private readonly HashSet<Element> _elements = new();
+    public IEnumerable<Element> GetElements() => _elements.AsEnumerable();
+    
+    /// <summary> An internal set of the <see cref="Bond"/>s in this <see cref="Molecule"/>. </summary>
+    /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
+    private readonly HashSet<Bonds> _bonds = new();
+    public IEnumerable<Bonds> GetBonds() => _bonds.AsEnumerable();
+    
+    /// <summary> An internal set of the <see cref="LonePairs"/>s in this <see cref="Molecule"/>. </summary>
+    /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
+    private readonly HashSet<LonePairs> _lonePairs = new();
+    public IEnumerable<LonePairs> GetLonePairs() => _lonePairs.AsEnumerable();
+
     /// <summary>
     /// Adds the given element to this molecule. This is done by attaching it to the given parent element.
     /// </summary>
@@ -23,24 +38,30 @@ public class Molecule : MonoBehaviour
         Debug.Log("MOLECULE: Adding element \"" + element + "\" at parent element \"" + parentElement + "\"");
 
         // Ensure that the given element isn't already in this molecule.
-        Assert.IsFalse(element.transform.IsChildOf(transform),
-            "Parameter 'element' must not be a child of this molecule");
+        Assert.IsFalse(_elements.Contains(element),
+            "The molecule already contains the parameter 'element'");
+        
+        _elements.Add(element);
+
+        foreach (LonePairs lonePair in element.GetComponentsInChildren<LonePairs>()) _lonePairs.Add(lonePair);
 
         // TEMPORARY CODE
-        // TODO: remove
+        // TODO: refactor
         element.transform.SetParent(transform);
 
         if (parentElement is null) return;
         
-        // also temporary
-        element.transform.position = parentElement.transform.position + new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
-        
         // Ensure that the parent element is in this molecule.
-        Assert.IsTrue(parentElement.transform.IsChildOf(transform),
+        Assert.IsTrue(_elements.Contains(parentElement),
             "Parameter 'parentElement' must be null or a child of this molecule");
         
         // Add bond between elements
         CreateBond(parentElement, element, 1);
+        
+        // also temporary
+        // TODO: refactor
+        ElementForce.MoveObjectToIdealPosition(this, element, parentElement.transform.position);
+        
 
     }
     
@@ -58,8 +79,9 @@ public class Molecule : MonoBehaviour
             "Parameter 'element' must be a child of this molecule");
         
         // Edge case: If this is the only element, the regular deletion logic won't work, so we have to return early.
-        if (GetComponentsInChildren<Element>().Length == 1)
+        if (_elements.Count == 1)
         {
+            _elements.Remove(element);
             Destroy(element.gameObject);
             return;
         }
@@ -85,22 +107,24 @@ public class Molecule : MonoBehaviour
 
         HashSet<Element> largestGroup = separateGroups.OrderBy(group => group.Count).Last();
 
-        foreach (Bonds bonds in GetComponentsInChildren<Bonds>())
+        foreach (Bonds bonds in _bonds.ToList()) // call ToList() to avoid concurrent modification
         {
             if (largestGroup.Contains(bonds.child) && largestGroup.Contains(bonds.parent)
                 && bonds.child != element && bonds.parent != element) continue;
+            _bonds.Remove(bonds);
             Destroy(bonds.gameObject);
 
         }
 
-        foreach (Element otherElement in GetComponentsInChildren<Element>()
-                     .Where(e => e != element))
+        foreach (Element otherElement in _elements.Where(e => e != element).ToList()) // call ToList() again
         {
             if (largestGroup.Contains(otherElement)) continue;
+            _elements.Remove(otherElement);
             Destroy(otherElement.gameObject);
             
         }
 
+        _elements.Remove(element);
         Destroy(element.gameObject);
 
     }
@@ -117,7 +141,7 @@ public class Molecule : MonoBehaviour
         HashSet<Element> neighbors = new();
         
         // search through all bonds to find neighbors
-        foreach (Bonds bonds in GetComponentsInChildren<Bonds>())
+        foreach (Bonds bonds in _bonds)
         {
             if (bonds.parent == element) neighbors.Add(bonds.child);
             if (bonds.child == element) neighbors.Add(bonds.parent);
@@ -136,7 +160,7 @@ public class Molecule : MonoBehaviour
     public Bonds? GetBond(Element elementA, Element elementB)
     {
 
-        foreach (Bonds bond in GetComponentsInChildren<Bonds>())
+        foreach (Bonds bond in _bonds)
         {
             if ((bond.parent == elementA && bond.child == elementB)
              || (bond.parent == elementB && bond.child == elementA))
@@ -159,6 +183,7 @@ public class Molecule : MonoBehaviour
         Bonds bond = MoleculeUtil.CreateBondInstance();
         
         bond.SetElements(elementA, elementB);
+        _bonds.Add(bond);
         bond.transform.SetParent(transform);
         bond.name = "Bond {" + elementA.name + ", " + elementB.name + "}";
 
@@ -169,24 +194,26 @@ public class Molecule : MonoBehaviour
     {
 
         // Run the physics update many times so the molecule converges more quickly
-        for (int i = 0; i < 20; i++)
+        const int numSubSteps = 20;
+        float subStepDeltaTime = Time.deltaTime / numSubSteps * 200;
+        for (int i = 0; i < numSubSteps; i++)
         {
 
             // Calculate force vectors for all objects
             Dictionary<Element, Vector3> elementForceVectors = new();
-            foreach (Element element in GetComponentsInChildren<Element>())
+            foreach (Element element in _elements)
                 elementForceVectors[element] = ElementForce.CalculateElementForceVector(this, element);
             Dictionary<LonePairs, Vector3> lonePairForceVectors = new();
-            foreach (LonePairs lonePair in GetComponentsInChildren<LonePairs>())
+            foreach (LonePairs lonePair in _lonePairs)
                 lonePairForceVectors[lonePair] = ElementForce.CalculateLonePairForceVector(this, lonePair);
 
             // Then, update positions for all objects based on new force vectors
-            foreach (Element element in GetComponentsInChildren<Element>())
-                ElementForce.UpdateElementPosition(this, element, elementForceVectors[element]);
-            foreach (LonePairs lonePair in GetComponentsInChildren<LonePairs>())
-                ElementForce.UpdateLonePairPosition(this, lonePair, lonePairForceVectors[lonePair]);
-            foreach (Bonds bond in GetComponentsInChildren<Bonds>())
-                ElementForce.UpdateBondPosition(this, bond);
+            foreach (Element element in _elements)
+                ElementForce.UpdateElementPosition(this, element, elementForceVectors[element], subStepDeltaTime);
+            foreach (LonePairs lonePair in _lonePairs)
+                ElementForce.UpdateLonePairPosition(this, lonePair, lonePairForceVectors[lonePair], subStepDeltaTime);
+            foreach (Bonds bond in _bonds)
+                ElementForce.UpdateBondPosition(this, bond, subStepDeltaTime);
 
         }
 
