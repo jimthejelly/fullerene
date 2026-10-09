@@ -6,7 +6,7 @@ using UnityEngine.Assertions;
 
 /// <summary>
 /// Represents a molecule in the molecule builder.
-/// Made up of <see cref="Element">Element</see>s and <see cref="Bonds">Bond</see>s.
+/// Made up of <see cref="Element">Element</see>s and <see cref="Bond">Bond</see>s.
 /// </summary>
 public class Molecule : MonoBehaviour
 {
@@ -18,13 +18,13 @@ public class Molecule : MonoBehaviour
     
     /// <summary> An internal set of the <see cref="Bond"/>s in this <see cref="Molecule"/>. </summary>
     /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
-    private readonly HashSet<Bonds> _bonds = new();
-    public IEnumerable<Bonds> GetBonds() => _bonds.AsEnumerable();
+    private readonly HashSet<Bond> _bonds = new();
+    public IEnumerable<Bond> GetBonds() => _bonds.AsEnumerable();
     
-    /// <summary> An internal set of the <see cref="LonePairs"/>s in this <see cref="Molecule"/>. </summary>
+    /// <summary> An internal set of the <see cref="LonePair"/>s in this <see cref="Molecule"/>. </summary>
     /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
-    private readonly HashSet<LonePairs> _lonePairs = new();
-    public IEnumerable<LonePairs> GetLonePairs() => _lonePairs.AsEnumerable();
+    private readonly HashSet<LonePair> _lonePairs = new();
+    public IEnumerable<LonePair> GetLonePairs() => _lonePairs.AsEnumerable();
 
     /// <summary>
     /// Adds the given element to this molecule. This is done by attaching it to the given parent element.
@@ -35,7 +35,7 @@ public class Molecule : MonoBehaviour
     public void AddElement(Element? parentElement, Element element)
     {
         
-        Debug.Log("MOLECULE: Adding element \"" + element + "\" at parent element \"" + parentElement + "\"");
+        // Debug.Log("MOLECULE: Adding element \"" + element + "\" at parent element \"" + parentElement + "\"");
 
         // Ensure that the given element isn't already in this molecule.
         Assert.IsFalse(_elements.Contains(element),
@@ -43,7 +43,7 @@ public class Molecule : MonoBehaviour
         
         _elements.Add(element);
 
-        foreach (LonePairs lonePair in element.GetComponentsInChildren<LonePairs>()) _lonePairs.Add(lonePair);
+        foreach (LonePair lonePair in element.GetComponentsInChildren<LonePair>()) _lonePairs.Add(lonePair);
 
         // TEMPORARY CODE
         // TODO: refactor
@@ -72,7 +72,7 @@ public class Molecule : MonoBehaviour
     public void RemoveElement(Element element)
     {
         
-        Debug.Log("MOLECULE: Removing element " + element);
+        // Debug.Log("MOLECULE: Removing element " + element);
 
         // Ensure that the given element is in this molecule.
         Assert.IsTrue(element.transform.IsChildOf(transform),
@@ -81,8 +81,7 @@ public class Molecule : MonoBehaviour
         // Edge case: If this is the only element, the regular deletion logic won't work, so we have to return early.
         if (_elements.Count == 1)
         {
-            _elements.Remove(element);
-            Destroy(element.gameObject);
+            DestroyElement(element);
             return;
         }
         
@@ -99,7 +98,7 @@ public class Molecule : MonoBehaviour
                 // Mark the element that we are going to remove as "already searched" by including it in this set.
                 // This will cause the BFS algorithm to ignore it.
                 HashSet<Element> excludedElements = new HashSet<Element> { element };
-                MoleculeUtil.ElementsBFS(this, neighbor, ref excludedElements);
+                MoleculeUtil.ElementsBFS(this, neighbor, ref excludedElements, new HashSet<Bond>());
                 separateGroups.Add(excludedElements);
             }
 
@@ -107,7 +106,7 @@ public class Molecule : MonoBehaviour
 
         HashSet<Element> largestGroup = separateGroups.OrderBy(group => group.Count).Last();
 
-        foreach (Bonds bonds in _bonds.ToList()) // call ToList() to avoid concurrent modification
+        foreach (Bond bonds in _bonds.ToList()) // call ToList() to avoid concurrent modification
         {
             if (largestGroup.Contains(bonds.child) && largestGroup.Contains(bonds.parent)
                 && bonds.child != element && bonds.parent != element) continue;
@@ -119,14 +118,23 @@ public class Molecule : MonoBehaviour
         foreach (Element otherElement in _elements.Where(e => e != element).ToList()) // call ToList() again
         {
             if (largestGroup.Contains(otherElement)) continue;
-            _elements.Remove(otherElement);
-            Destroy(otherElement.gameObject);
+            DestroyElement(otherElement);
             
         }
 
+        DestroyElement(element);
+
+    }
+
+    private void DestroyElement(Element element)
+    {
+        foreach (LonePair lonePair in _lonePairs.Where(l => l.parent == element).ToList())
+        {
+            Destroy(lonePair.gameObject);
+            _lonePairs.Remove(lonePair);
+        }
         _elements.Remove(element);
         Destroy(element.gameObject);
-
     }
     
     /// <summary>
@@ -141,7 +149,7 @@ public class Molecule : MonoBehaviour
         HashSet<Element> neighbors = new();
         
         // search through all bonds to find neighbors
-        foreach (Bonds bonds in _bonds)
+        foreach (Bond bonds in _bonds)
         {
             if (bonds.parent == element) neighbors.Add(bonds.child);
             if (bonds.child == element) neighbors.Add(bonds.parent);
@@ -157,10 +165,10 @@ public class Molecule : MonoBehaviour
     /// <param name="elementA"> The first element in the bond. </param>
     /// <param name="elementB"> The second element in the bond. </param>
     /// <returns> A bond object between the two elements, or <c>null</c> if no such bond exists. </returns>
-    public Bonds? GetBond(Element elementA, Element elementB)
+    public Bond? GetBond(Element elementA, Element elementB)
     {
 
-        foreach (Bonds bond in _bonds)
+        foreach (Bond bond in _bonds)
         {
             if ((bond.parent == elementA && bond.child == elementB)
              || (bond.parent == elementB && bond.child == elementA))
@@ -179,8 +187,7 @@ public class Molecule : MonoBehaviour
     {
         
         // Create the bond object
-        // TODO: use parameter bondOrder
-        Bonds bond = MoleculeUtil.CreateBondInstance();
+        Bond bond = MoleculeUtil.CreateBondInstance(bondOrder);
         
         bond.SetElements(elementA, elementB);
         _bonds.Add(bond);
@@ -189,13 +196,48 @@ public class Molecule : MonoBehaviour
 
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="elementA"></param>
+    /// <param name="elementB"></param>
+    public void DestroyBond(Bond bond, bool alwaysDestroy)
+    {
+        if (!alwaysDestroy && MoleculeUtil.IsLoadBearingBond(this, bond)) return;
+        _bonds.Remove(bond);
+        Destroy(bond.gameObject);
+    }
+
+    public void Clear()
+    {
+
+        foreach (Bond bonds in _bonds)
+        {
+            Destroy(bonds.gameObject);
+        }
+        _bonds.Clear();
+
+        foreach (LonePair lonePairs in _lonePairs)
+        {
+            Destroy(lonePairs.gameObject);
+        }
+        _lonePairs.Clear();
+
+        foreach (Element element in _elements)
+        {
+            Destroy(element.gameObject);
+        }
+        _elements.Clear();
+        
+    }
+
 
     void Update()
     {
 
         // Run the physics update many times so the molecule converges more quickly
-        const int numSubSteps = 20;
-        float subStepDeltaTime = Time.deltaTime / numSubSteps * 200;
+        const int numSubSteps = 40;
+        float subStepDeltaTime = Time.deltaTime / numSubSteps * 400;
         for (int i = 0; i < numSubSteps; i++)
         {
 
@@ -203,17 +245,27 @@ public class Molecule : MonoBehaviour
             Dictionary<Element, Vector3> elementForceVectors = new();
             foreach (Element element in _elements)
                 elementForceVectors[element] = ElementForce.CalculateElementForceVector(this, element);
-            Dictionary<LonePairs, Vector3> lonePairForceVectors = new();
-            foreach (LonePairs lonePair in _lonePairs)
+            Dictionary<LonePair, Vector3> lonePairForceVectors = new();
+            foreach (LonePair lonePair in _lonePairs)
                 lonePairForceVectors[lonePair] = ElementForce.CalculateLonePairForceVector(this, lonePair);
 
             // Then, update positions for all objects based on new force vectors
             foreach (Element element in _elements)
                 ElementForce.UpdateElementPosition(this, element, elementForceVectors[element], subStepDeltaTime);
-            foreach (LonePairs lonePair in _lonePairs)
+            foreach (LonePair lonePair in _lonePairs)
                 ElementForce.UpdateLonePairPosition(this, lonePair, lonePairForceVectors[lonePair], subStepDeltaTime);
-            foreach (Bonds bond in _bonds)
+            foreach (Bond bond in _bonds)
                 ElementForce.UpdateBondPosition(this, bond, subStepDeltaTime);
+
+        }
+
+        if (_elements.Count > 0)
+        {
+
+            Vector3 totalPosition = Vector3.zero;
+            foreach (Element element in _elements) totalPosition += element.transform.position;
+            Vector3 averagePosition = totalPosition / _elements.Count;
+            foreach (Element element in _elements) element.transform.position -= averagePosition;
 
         }
 

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public class LonePairs : MonoBehaviour
+public class LonePair : MonoBehaviour
 {
     
     /// <summary> The <see cref="Element"/> this <c> Lone Pair </c> belongs to</summary>

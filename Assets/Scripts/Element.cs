@@ -18,9 +18,9 @@ public class Element : MonoBehaviour
     /// <remarks> Will be useful when isotopes come into the mix, currently unused </remarks>
     public int neutrons;
     
-    /// <summary> The number of <see cref="LonePairs"/> this <c>Element</c> started with </summary>
+    /// <summary> The number of <see cref="LonePair"/> this <c>Element</c> started with </summary>
     public int defaultLonePairs;
-    /// <summary> The number of <see cref="LonePairs"/> this <c>Element</c> currently has </summary>
+    /// <summary> The number of <see cref="LonePair"/> this <c>Element</c> currently has </summary>
     public int lonePairs;
     /// <summary> The number of bonding electrons in this <c>Element</c> </summary>
     public int bondingElectrons;

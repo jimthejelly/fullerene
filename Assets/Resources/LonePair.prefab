@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 3450720653365722633}
   - component: {fileID: 2006157383994704380}
   - component: {fileID: 8791880806551744962}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: LonePair
   m_TagString: Lone Pair
   m_Icon: {fileID: 0}
@@ -61,6 +61,9 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -11708,3 +11711,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76d9b1d99bf4dd34fb9f163145d2d5fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  parent: {fileID: 0}
+  sigma: 0.25
+  epsilon: 2

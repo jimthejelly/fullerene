@@ -12,7 +12,7 @@ public class MoleculeSpawnerMover : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        gameObject.GetComponent<Rigidbody2D>().velocity = XDirection * Speed;
+        gameObject.GetComponent<Rigidbody2D>().linearVelocity = XDirection * Speed;
     }
 
     // Update is called once per frame
@@ -21,10 +21,10 @@ public class MoleculeSpawnerMover : MonoBehaviour
         if (gameObject.transform.position.x > 7)
         {
             XDirection = new Vector2(-1.0f, 0.0f);
-            gameObject.GetComponent<Rigidbody2D>().velocity = XDirection * Speed;
+            gameObject.GetComponent<Rigidbody2D>().linearVelocity = XDirection * Speed;
         } else if (gameObject.transform.position.x < -7) {
             XDirection = new Vector2(1.0f, 0.0f);
-            gameObject.GetComponent<Rigidbody2D>().velocity = XDirection * Speed;
+            gameObject.GetComponent<Rigidbody2D>().linearVelocity = XDirection * Speed;
         }
     }
 }

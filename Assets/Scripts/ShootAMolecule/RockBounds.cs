@@ -49,7 +49,7 @@ public class RockBounds : MonoBehaviour
     {
         paused = false;
         gameObject.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.None;
-        gameObject.GetComponent<Rigidbody2D>().velocity = new Vector3(0, -.02f, 0);
+        gameObject.GetComponent<Rigidbody2D>().linearVelocity = new Vector3(0, -.02f, 0);
     }
 
     public void Pause()

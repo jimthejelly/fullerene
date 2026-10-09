@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Molecule>
+	<Elements>
+		<Element id="0" type="6-Carbon" />
+		<Element id="1" type="6-Carbon" />
+		<Element id="2" type="6-Carbon" />
+		<Element id="3" type="6-Carbon" />
+		<Element id="4" type="6-Carbon" />
+		<Element id="5" type="6-Carbon" />
+		<Element id="6" type="6-Carbon" />
+		<Element id="7" type="6-Carbon" />
+		<Element id="8" type="6-Carbon" />
+		<Element id="9" type="6-Carbon" />
+		<Element id="10" type="6-Carbon" />
+		<Element id="11" type="6-Carbon" />
+	</Elements>
+	<Bonds>
+		<Bond firstElement="0" secondElement="1" bondOrder="1" />
+		<Bond firstElement="0" secondElement="2" bondOrder="1" />
+		<Bond firstElement="2" secondElement="1" bondOrder="1" />
+		<Bond firstElement="2" secondElement="3" bondOrder="1" />
+		<Bond firstElement="3" secondElement="0" bondOrder="1" />
+		<Bond firstElement="3" secondElement="4" bondOrder="1" />
+		<Bond firstElement="4" secondElement="2" bondOrder="1" />
+		<Bond firstElement="4" secondElement="5" bondOrder="1" />
+		<Bond firstElement="5" secondElement="2" bondOrder="1" />
+		<Bond firstElement="5" secondElement="1" bondOrder="1" />
+		<Bond firstElement="0" secondElement="6" bondOrder="1" />
+		<Bond firstElement="1" secondElement="7" bondOrder="1" />
+		<Bond firstElement="7" secondElement="0" bondOrder="1" />
+		<Bond firstElement="6" secondElement="7" bondOrder="1" />
+		<Bond firstElement="6" secondElement="3" bondOrder="1" />
+		<Bond firstElement="4" secondElement="8" bondOrder="1" />
+		<Bond firstElement="9" secondElement="6" bondOrder="1" />
+		<Bond firstElement="8" secondElement="3" bondOrder="1" />
+		<Bond firstElement="8" secondElement="9" bondOrder="1" />
+		<Bond firstElement="8" secondElement="6" bondOrder="1" />
+		<Bond firstElement="10" secondElement="4" bondOrder="1" />
+		<Bond firstElement="9" secondElement="10" bondOrder="1" />
+		<Bond firstElement="7" secondElement="9" bondOrder="1" />
+		<Bond firstElement="10" secondElement="8" bondOrder="1" />
+		<Bond firstElement="9" secondElement="11" bondOrder="1" />
+		<Bond firstElement="11" secondElement="7" bondOrder="1" />
+		<Bond firstElement="11" secondElement="1" bondOrder="1" />
+		<Bond firstElement="11" secondElement="10" bondOrder="1" />
+		<Bond firstElement="10" secondElement="5" bondOrder="1" />
+		<Bond firstElement="5" secondElement="11" bondOrder="1" />
+	</Bonds>
+	<LonePairs />
+</Molecule>

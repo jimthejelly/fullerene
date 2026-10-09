@@ -1,12 +1,16 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 public static class MoleculeUtil
 {
 
     
-    public static void ElementsBFS(Molecule molecule, Element element, ref HashSet<Element> results)
+    public static void ElementsBFS(Molecule molecule, Element element, ref HashSet<Element> results, HashSet<Bond> excludedBonds)
     {
 
         // If the element has already been searched, return early to avoid double-counting and infinite looping
@@ -14,7 +18,10 @@ public static class MoleculeUtil
 
         // Recursively run BFS on each of this element's neighbors
         foreach (Element neighbor in molecule.GetNeighbors(element))
-            ElementsBFS(molecule, neighbor, ref results);
+        {
+            if (excludedBonds.Any(b => (b.child == element && b.parent == neighbor) || (b.child == neighbor && b.parent == element))) continue;
+            ElementsBFS(molecule, neighbor, ref results, excludedBonds);
+        }
 
     }
 
@@ -29,7 +36,7 @@ public static class MoleculeUtil
         for (int lonePairIndex = 0; lonePairIndex < element.defaultLonePairs; lonePairIndex++)
         {
 
-            LonePairs lonePair = CreateLonePairInstance();
+            LonePair lonePair = CreateLonePairInstance();
 
             lonePair.parent = element;
             lonePair.transform.SetParent(elementGameObject.transform);
@@ -41,7 +48,7 @@ public static class MoleculeUtil
             // temporary code to move the lone pair off of the origin
             lonePair.transform.Translate(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
             
-            Debug.Log("made a lone pair");
+            // Debug.Log("made a lone pair");
             
         }
         
@@ -49,25 +56,48 @@ public static class MoleculeUtil
     }
     
 
-    private static LonePairs CreateLonePairInstance()
+    private static LonePair CreateLonePairInstance()
     {
         // spawning a lone pair
         GameObject obj = AssetDatabase.LoadAssetAtPath("Assets/Resources/LonePair.prefab", typeof(GameObject)) as GameObject;
         GameObject clone = Object.Instantiate(obj, Vector3.zero, Quaternion.identity);
 
         // setting the lone pair's parent element to this element
-        return clone.GetComponent<LonePairs>();
+        return clone.GetComponent<LonePair>();
     }
 
 
-    public static Bonds CreateBondInstance()
+    public static Bond CreateBondInstance(int bondOrder)
     {
-        GameObject cyl = AssetDatabase.LoadAssetAtPath("Assets/Resources/SingleBond.prefab", typeof(GameObject)) as GameObject;
+
+        string bondPrefabName = bondOrder switch
+        {
+            1 => "SingleBond",
+            2 => "DoubleBond",
+            3 => "TripleBond",
+            _ => throw new ArgumentException("Parameter 'bondOrder' must be between 1 and 3 inclusive; given value " + bondOrder)
+        };
+        
+        GameObject cyl = AssetDatabase.LoadAssetAtPath("Assets/Resources/" + bondPrefabName + ".prefab", typeof(GameObject)) as GameObject;
         GameObject cylClone = Object.Instantiate(cyl, Vector3.zero, Quaternion.identity);
         // setting bond and element parameters
         cylClone.transform.localScale = new Vector3(0.15f, 10f / 2, 0.15f);
         // cylClone.gameObject.transform.SetParent(MoleculeManager.GetMolecule().gameObject.transform, true);
-        return cylClone.GetComponent<Bonds>();
+        return cylClone.GetComponent<Bond>();
+    }
+
+
+    /// <summary>
+    /// Checks whether removing this bond would split the molecule in half
+    /// </summary>
+    /// <param name="molecule"></param>
+    /// <param name="bond"></param>
+    /// <returns></returns>
+    public static bool IsLoadBearingBond(Molecule molecule, Bond bond)
+    {
+        HashSet<Element> elements = new HashSet<Element>();
+        ElementsBFS(molecule, bond.parent, ref elements, new HashSet<Bond> { bond });
+        return !elements.Contains(bond.child);
     }
     
 }
