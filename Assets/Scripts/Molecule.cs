@@ -6,48 +6,48 @@ using UnityEngine.Assertions;
 
 /// <summary>
 /// Represents a molecule in the molecule builder.
-/// Made up of <see cref="Element">Element</see>s and <see cref="Bond">Bond</see>s.
+/// Consists of <see cref="Element"/>, <see cref="Bond"/>, and <see cref="LonePair"/> objects.
 /// </summary>
 public class Molecule : MonoBehaviour
 {
 
-    /// <summary> An internal set of the <see cref="Element"/>s in this <see cref="Molecule"/>. </summary>
+    /// <summary> An internal set of the <see cref="Element"/> objects in this Molecule. </summary>
     /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
     private readonly HashSet<Element> _elements = new();
+    /// <returns> A read-only enumeration over this Molecule's <see cref="Element"/> objects. </returns>
     public IEnumerable<Element> GetElements() => _elements.AsEnumerable();
     
-    /// <summary> An internal set of the <see cref="Bond"/>s in this <see cref="Molecule"/>. </summary>
+    /// <summary> An internal set of the <see cref="Bond"/> objects in this Molecule. </summary>
     /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
     private readonly HashSet<Bond> _bonds = new();
+    /// <returns> A read-only enumeration over this Molecule's <see cref="Bond"/> objects. </returns>
     public IEnumerable<Bond> GetBonds() => _bonds.AsEnumerable();
     
-    /// <summary> An internal set of the <see cref="LonePair"/>s in this <see cref="Molecule"/>. </summary>
+    /// <summary> An internal set of the <see cref="LonePair"/> objects in this Molecule. </summary>
     /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
     private readonly HashSet<LonePair> _lonePairs = new();
+    /// <returns> A read-only enumeration over this Molecule's <see cref="LonePair"/> objects. </returns>
     public IEnumerable<LonePair> GetLonePairs() => _lonePairs.AsEnumerable();
 
-    /// <summary>
-    /// Adds the given element to this molecule. This is done by attaching it to the given parent element.
-    /// </summary>
+    /// <summary> Adds the given element to this molecule. </summary>
     /// <param name="parentElement"> The pre-existing element to attach the new element to.
-    /// Set this to null when adding the first element to the molecule. </param>
+    /// Set this to <c>null</c> when adding the first element to the molecule. </param>
     /// <param name="element"> The new element to add. </param>
     public void AddElement(Element? parentElement, Element element)
     {
         
-        // Debug.Log("MOLECULE: Adding element \"" + element + "\" at parent element \"" + parentElement + "\"");
-
         // Ensure that the given element isn't already in this molecule.
         Assert.IsFalse(_elements.Contains(element),
             "The molecule already contains the parameter 'element'");
         
         _elements.Add(element);
-
-        foreach (LonePair lonePair in element.GetComponentsInChildren<LonePair>()) _lonePairs.Add(lonePair);
-
-        // TEMPORARY CODE
-        // TODO: refactor
         element.transform.SetParent(transform);
+        
+        for (int lonePairIndex = 0; lonePairIndex < element.defaultLonePairs; lonePairIndex++)
+        {
+            LonePair lonePair = MoleculeUtil.CreateLonePairInstance(element);
+            _lonePairs.Add(lonePair);
+        }
 
         if (parentElement is null) return;
         
@@ -58,11 +58,6 @@ public class Molecule : MonoBehaviour
         // Add bond between elements
         CreateBond(parentElement, element, 1);
         
-        // also temporary
-        // TODO: refactor
-        ElementForce.MoveObjectToIdealPosition(this, element, parentElement.transform.position);
-        
-
     }
     
     /// <summary>

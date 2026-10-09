@@ -31,39 +31,31 @@ public static class MoleculeUtil
         GameObject elementPrefab = AssetDatabase.LoadAssetAtPath("Assets/Elements/" + elementType + ".prefab", typeof(GameObject)) as GameObject;
         GameObject elementGameObject = Object.Instantiate(elementPrefab, Vector3.zero, Quaternion.identity);
         
-        // Create lone pairs for element instance
-        Element element = elementGameObject.GetComponent<Element>();
-        for (int lonePairIndex = 0; lonePairIndex < element.defaultLonePairs; lonePairIndex++)
-        {
-
-            LonePair lonePair = CreateLonePairInstance();
-
-            lonePair.parent = element;
-            lonePair.transform.SetParent(elementGameObject.transform);
-
-            // making lone pair face the atom
-            lonePair.transform.LookAt(elementGameObject.transform);
-            lonePair.transform.Rotate(0, 90, 0);
-            
-            // temporary code to move the lone pair off of the origin
-            lonePair.transform.Translate(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
-            
-            // Debug.Log("made a lone pair");
-            
-        }
+        return elementGameObject.GetComponent<Element>();
         
-        return element;
     }
     
 
-    private static LonePair CreateLonePairInstance()
+    public static LonePair CreateLonePairInstance(Element parentElement)
     {
         // spawning a lone pair
         GameObject obj = AssetDatabase.LoadAssetAtPath("Assets/Resources/LonePair.prefab", typeof(GameObject)) as GameObject;
         GameObject clone = Object.Instantiate(obj, Vector3.zero, Quaternion.identity);
-
+        
+        LonePair lonePair = clone.GetComponent<LonePair>();
+        
         // setting the lone pair's parent element to this element
-        return clone.GetComponent<LonePair>();
+        lonePair.parent = parentElement;
+        lonePair.transform.SetParent(parentElement.transform);
+
+        // making lone pair face the atom
+        lonePair.transform.LookAt(parentElement.transform);
+        lonePair.transform.Rotate(0, 90, 0);
+            
+        // temporary code to move the lone pair off of the origin
+        lonePair.transform.Translate(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+
+        return lonePair;
     }
 
 
@@ -98,6 +90,13 @@ public static class MoleculeUtil
         HashSet<Element> elements = new HashSet<Element>();
         ElementsBFS(molecule, bond.parent, ref elements, new HashSet<Bond> { bond });
         return !elements.Contains(bond.child);
+    }
+    
+    public static bool CanElementBondMore(Molecule molecule, Element element)
+    {
+        int numBonds = molecule.GetNeighbors(element).Count; // TODO: account for double and triple bonds
+        // TODO: account for expanded octet
+        return element.bondingElectrons > numBonds;
     }
     
 }

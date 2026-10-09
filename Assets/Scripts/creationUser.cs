@@ -141,10 +141,16 @@ public class creationUser : MonoBehaviour
             }
             else
             {
+                if (!MoleculeUtil.CanElementBondMore(MoleculeManager.GetMolecule(), element))
+                {
+                    Debug.Log("parent element cannot bond more!");
+                    return;
+                }
                 // Create a new element, connected to the selected element
                 Element newElement = MoleculeUtil.CreateElementInstance(selectElement.element);
                 newElement.name = selectElement.element + " " + (int)Random.Range(0f, 10000f);
                 MoleculeManager.GetMolecule().AddElement(element, newElement);
+                ElementForce.MoveObjectToIdealPosition(MoleculeManager.GetMolecule(), newElement, element.transform.position);
             }
         }
         if (clickedObject.TryGetComponent(out Bond bond))

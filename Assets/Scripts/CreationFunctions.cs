@@ -62,10 +62,11 @@ public static class CreationFunctions
 
     public static void CreateBond()
     {
+
+        Element? selectedElement = null;
         
         // If _selected is null, or if _selected is not an Element, return
-        Element? selectedElement = null;
-        if (!_selected?.TryGetComponent(out selectedElement) ?? false) return;
+        if (!_selected?.TryGetComponent(out selectedElement) ?? true) return;
 
         if (_bondSource)
         {
