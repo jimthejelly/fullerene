@@ -6,27 +6,26 @@ using UnityEngine.Assertions;
 
 namespace Core
 {
+    
     /// <summary>
     /// Represents a molecule in the molecule builder.
     /// Consists of <see cref="Element"/>, <see cref="Bond"/>, and <see cref="LonePair"/> objects.
     /// </summary>
+    /// <remarks> Do not call GetComponentsInChildren() on this object for performance reasons! </remarks>
     public class Molecule : MonoBehaviour
     {
 
         /// <summary> An internal set of the <see cref="Element"/> objects in this Molecule. </summary>
-        /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
         private readonly HashSet<Element> _elements = new();
         /// <returns> A read-only enumeration over this Molecule's <see cref="Element"/> objects. </returns>
         public IEnumerable<Element> GetElements() => _elements.AsEnumerable();
     
         /// <summary> An internal set of the <see cref="Bond"/> objects in this Molecule. </summary>
-        /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
         private readonly HashSet<Bond> _bonds = new();
         /// <returns> A read-only enumeration over this Molecule's <see cref="Bond"/> objects. </returns>
         public IEnumerable<Bond> GetBonds() => _bonds.AsEnumerable();
     
         /// <summary> An internal set of the <see cref="LonePair"/> objects in this Molecule. </summary>
-        /// <remarks> This is redundant, but improves performance by reducing calls to GetComponentsInChildren(). </remarks>
         private readonly HashSet<LonePair> _lonePairs = new();
         /// <returns> A read-only enumeration over this Molecule's <see cref="LonePair"/> objects. </returns>
         public IEnumerable<LonePair> GetLonePairs() => _lonePairs.AsEnumerable();

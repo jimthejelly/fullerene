@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Molecule>
+	<Elements>
+		<Element id="0" type="6-Carbon" />
+		<Element id="1" type="6-Carbon" />
+		<Element id="2" type="1-Hydrogen" />
+		<Element id="3" type="1-Hydrogen" />
+		<Element id="4" type="1-Hydrogen" />
+		<Element id="5" type="1-Hydrogen" />
+		<Element id="6" type="1-Hydrogen" />
+		<Element id="7" type="1-Hydrogen" />
+	</Elements>
+	<Bonds>
+		<Bond firstElement="0" secondElement="1" bondOrder="1" />
+		<Bond firstElement="0" secondElement="2" bondOrder="1" />
+		<Bond firstElement="1" secondElement="3" bondOrder="1" />
+		<Bond firstElement="0" secondElement="4" bondOrder="1" />
+		<Bond firstElement="1" secondElement="5" bondOrder="1" />
+		<Bond firstElement="0" secondElement="6" bondOrder="1" />
+		<Bond firstElement="1" secondElement="7" bondOrder="1" />
+	</Bonds>
+	<LonePairs />
+</Molecule>

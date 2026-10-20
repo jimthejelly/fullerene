@@ -65,9 +65,7 @@ public class creationMenu : MonoBehaviour
         (mini_menu.GetComponent<MinigameSelectionButtons>() as MinigameSelectionButtons).previousMenu = pause_menu;
         
         // initialize elementMaterials from ElementMaterials.csv
-        var materialsFile = File.Open(elementMaterialFileLocation, FileMode.Open);
-        StreamReader materialsReader = new(materialsFile);
-        elementMaterials = materialsReader.ReadToEnd().Split('\n');
+        elementMaterials = File.ReadAllLines(elementMaterialFileLocation);
         // each string seems to be one character too long? some weird newline behavior
         // fix this by invoking Trim() for each element
         for (var materialIndex = 0; materialIndex < elementMaterials.Length; materialIndex++)

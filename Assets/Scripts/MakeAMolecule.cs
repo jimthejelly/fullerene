@@ -5,8 +5,12 @@ using UnityEditor;
 using TMPro;
 using UnityEngine.SceneManagement;
 using System;
+using System.IO;
+using System.Linq;
 using System.Xml.Linq;
 using Core;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 public class makeAMolecule : MonoBehaviour
 {
@@ -23,20 +27,25 @@ public class makeAMolecule : MonoBehaviour
 
     private Element currMolRep;
 
+    private Molecule reference;
+
     // private int[] usedMols = new int[100]; meant to store which molecules have been prompted before, but maybe unnecessary?
 
     // Start is called before the first frame update
     void Start()
     {
         myText.color = Color.black;
-        String fullLine = GrabMolecule("Assets/Resources/MakeAMolecule.txt");
-        int index = fullLine.IndexOf(':');
-        String displayLine = fullLine.Substring(0, index);
-        formula = fullLine.Substring(index, fullLine.Length - index);
+        GameObject temp = Instantiate(MoleculeManager.GetMolecule().gameObject);
+        reference = temp.GetComponent<Molecule>();
+        reference.gameObject.SetActive(false);
+        List<string> moleculeTemplates = Directory.EnumerateFiles("Assets/Resources/MoleculeTemplates").Where(s => !s.EndsWith(".meta")).ToList();
+        string moleculeTemplate = moleculeTemplates[Random.Range(0, moleculeTemplates.Count)];
+        Debug.Log(moleculeTemplate);
+        MoleculeFileIO.LoadMolecule(reference, new FileInfo(moleculeTemplate));
         correctMols = 0;
 
-        myText.text = displayLine;
-        CreateCheckButton();
+        myText.text = new FileInfo(moleculeTemplate).Name[..^4];
+        // CreateCheckButton();
     }
 
     // Update is called once per frame
@@ -86,17 +95,22 @@ public class makeAMolecule : MonoBehaviour
     // creates a button to check if the molecule is correct(called at Start())
     private void CreateCheckButton()
     {
-        Handles.BeginGUI();
+        // Handles.BeginGUI();
         if (GUILayout.Button("Check"))
         {
-            if (MolIsCorrect(currentMol)) // cannot currently return true;
+            if (MolIsCorrect(MoleculeManager.GetMolecule())) // cannot currently return true;
             {
                 //ShowCorrect();
                 NewMol();
                 correctMols += 1;
             }
         }
-        Handles.EndGUI();
+        // Handles.EndGUI();
+    }
+
+    private void OnGUI()
+    {
+        CreateCheckButton();
     }
 
     // Changes the screen to show that what was created was correct
@@ -114,19 +128,9 @@ public class makeAMolecule : MonoBehaviour
     }
 
     // Helper function that tries all starting points
-    private bool MolIsCorrect(GameObject molecule){
-        // Todo
-        Element[] elements = molecule.GetComponents<Element>();
-        HashSet<Element> empty = new HashSet<Element>();
-        foreach (Element i in elements)
-        {
-            if (ChildrenAreCorrect(i, currMolRep,empty))
-            {
-                return true;
-            }
-        }
-        return false;
-        
+    private bool MolIsCorrect(Molecule molecule)
+    {
+        return MoleculeEquality.Equals(molecule, reference);
     }
     // Loops through the children from the root
     private bool ChildrenAreCorrect(Element root0, Element root1, HashSet<Element> alreadyChecked){

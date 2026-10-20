@@ -24,7 +24,7 @@ public static class CreationFunctions
     public static void Load()
     {
         MoleculeManager.GetMolecule().Clear();
-        MoleculeFileIO.LoadMolecule(new FileInfo("./Assets/Resources/molecule.cml"));
+        MoleculeFileIO.LoadMolecule(MoleculeManager.GetMolecule(), new FileInfo("./Assets/Resources/molecule.cml"));
     }
 
     public static void ToggleLonePairVisibility()

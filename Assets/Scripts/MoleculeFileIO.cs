@@ -100,10 +100,8 @@ public static class MoleculeFileIO
     /// </summary>
     /// <param name="file"> The file to read from. </param>
     /// <returns> The newly created molecule. </returns>
-    public static void LoadMolecule(FileInfo file)
+    public static void LoadMolecule(Molecule molecule, FileInfo file)
     {
-
-        Molecule molecule = MoleculeManager.GetMolecule();
         
         XmlTextReader reader = new XmlTextReader(file.ToString());
 

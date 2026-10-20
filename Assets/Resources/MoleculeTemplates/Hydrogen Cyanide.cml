@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Molecule>
+	<Elements>
+		<Element id="0" type="1-Hydrogen" />
+		<Element id="1" type="6-Carbon" />
+		<Element id="2" type="7-Nitrogen" />
+	</Elements>
+	<Bonds>
+		<Bond firstElement="0" secondElement="1" bondOrder="1" />
+		<Bond firstElement="1" secondElement="2" bondOrder="3" />
+	</Bonds>
+	<LonePairs>
+		<LonePair element="2" />
+	</LonePairs>
+</Molecule>
