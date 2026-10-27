@@ -1,15 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Molecule>
 	<Elements>
-		<Element id="0" type="1-Hydrogen" />
-		<Element id="1" type="6-Carbon" />
-		<Element id="2" type="7-Nitrogen" />
+		<Element id="0" type="6-Carbon" x="0.0872575" y="-0.08194668" z="-0.0394074" />
+		<Element id="1" type="7-Nitrogen" x="-0.9304187" y="0.8738021" z="0.420196" />
+		<Element id="2" type="1-Hydrogen" x="0.8431612" y="-0.7918553" z="-0.3807886" />
 	</Elements>
 	<Bonds>
-		<Bond firstElement="0" secondElement="1" bondOrder="1" />
-		<Bond firstElement="1" secondElement="2" bondOrder="3" />
+		<Bond firstElement="0" secondElement="1" bondOrder="3" />
+		<Bond firstElement="0" secondElement="2" bondOrder="1" />
 	</Bonds>
 	<LonePairs>
-		<LonePair element="2" />
+		<LonePair element="1" x="-1.14755" y="1.077722" z="0.5182563" />
 	</LonePairs>
 </Molecule>

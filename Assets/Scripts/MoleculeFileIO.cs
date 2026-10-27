@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Xml;
 using Core;
@@ -12,17 +13,17 @@ public static class MoleculeFileIO
     
     // <Molecule>
     //      <Elements>
-    //          <Element id="0" type="8" />
-    //          <Element id="1" type="1" />
-    //          <Element id="2" type="1" />
+    //          <Element id="0" type="8" x="0.0" y="1.0" z="0.0" />
+    //          <Element id="1" type="1" x="0.5" y="-1.0" z="0.0" />
+    //          <Element id="2" type="1" x="-0.5" y="-1.0" z="0.0" />
     //      </Elements>
     //      <Bonds>
     //          <Bond firstElement="0" secondElement="1" bondOrder="1" />
     //          <Bond firstElement="0" secondElement="2" bondOrder="1" />
     //      </Bonds>
     //      <LonePairs>
-    //          <LonePair element="0" />
-    //          <LonePair element="0" />
+    //          <LonePair element="0" x="0.5" y="1.1" z="0.0"/>
+    //          <LonePair element="0" x="-0.5" y="1.1" z="0.0"/>
     //      </LonePairs>
     // </Molecule>
 
@@ -53,6 +54,9 @@ public static class MoleculeFileIO
             writer.WriteStartElement("Element");
             writer.WriteAttributeString("id", elementIdMap[element].ToString());
             writer.WriteAttributeString("type", element.name[..element.name.IndexOf(' ')]);
+            writer.WriteAttributeString("x", element.transform.position.x.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("y", element.transform.position.y.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("z", element.transform.position.z.ToString(CultureInfo.InvariantCulture));
             writer.WriteEndElement();
         }
         
@@ -81,6 +85,9 @@ public static class MoleculeFileIO
         {
             writer.WriteStartElement("LonePair");
             writer.WriteAttributeString("element", elementIdMap[lonePair.parent].ToString());
+            writer.WriteAttributeString("x", lonePair.transform.position.x.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("y", lonePair.transform.position.y.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("z", lonePair.transform.position.z.ToString(CultureInfo.InvariantCulture));
             writer.WriteEndElement();
         }
         
@@ -115,10 +122,13 @@ public static class MoleculeFileIO
                 {
                     int id = int.Parse(reader.GetAttribute("id"));
                     string type = reader.GetAttribute("type");
+                    float x = float.Parse(reader.GetAttribute("x"));
+                    float y = float.Parse(reader.GetAttribute("y"));
+                    float z = float.Parse(reader.GetAttribute("z"));
                     Element element = MoleculeUtil.CreateElementInstance(type);
                     elementIdMap[id] = element;
                     molecule.AddElement(null, element);
-                    element.transform.position += new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f));
+                    element.transform.position += new Vector3(x, y, z);
                 }
 
                 if (reader.Name.Equals("Bond"))

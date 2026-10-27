@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Molecule>
 	<Elements>
-		<Element id="0" type="6-Carbon" />
-		<Element id="1" type="1-Hydrogen" />
-		<Element id="2" type="1-Hydrogen" />
-		<Element id="3" type="1-Hydrogen" />
-		<Element id="4" type="1-Hydrogen" />
+		<Element id="0" type="6-Carbon" x="1.530255E-06" y="-7.63602E-07" z="1.721991E-06" />
+		<Element id="1" type="1-Hydrogen" x="-0.1879824" y="-0.9262316" z="-0.5319071" />
+		<Element id="2" type="1-Hydrogen" x="1.069597" y="0.1491345" z="0.09945929" />
+		<Element id="3" type="1-Hydrogen" x="-0.4510281" y="-0.05083887" z="0.9849669" />
+		<Element id="4" type="1-Hydrogen" x="-0.4305875" y="0.8279366" z="-0.5525208" />
 	</Elements>
 	<Bonds>
 		<Bond firstElement="0" secondElement="1" bondOrder="1" />

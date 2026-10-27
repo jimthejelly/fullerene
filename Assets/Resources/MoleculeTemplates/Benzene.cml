@@ -1,32 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Molecule>
 	<Elements>
-		<Element id="0" type="6-Carbon" />
-		<Element id="1" type="6-Carbon" />
-		<Element id="2" type="6-Carbon" />
-		<Element id="3" type="6-Carbon" />
-		<Element id="4" type="6-Carbon" />
-		<Element id="5" type="6-Carbon" />
-		<Element id="6" type="1-Hydrogen" />
-		<Element id="7" type="1-Hydrogen" />
-		<Element id="8" type="1-Hydrogen" />
-		<Element id="9" type="1-Hydrogen" />
-		<Element id="10" type="1-Hydrogen" />
-		<Element id="11" type="1-Hydrogen" />
+		<Element id="0" type="6-Carbon" x="-0.8079283" y="0.4918326" z="-1.261447" />
+		<Element id="1" type="6-Carbon" x="-1.48384" y="-0.4838879" z="-0.2236328" />
+		<Element id="2" type="6-Carbon" x="0.6787574" y="0.9689585" z="-1.042267" />
+		<Element id="3" type="6-Carbon" x="-0.6762372" y="-0.9748899" z="1.038366" />
+		<Element id="4" type="6-Carbon" x="0.8049891" y="-0.4849112" z="1.266001" />
+		<Element id="5" type="6-Carbon" x="1.48426" y="0.4828966" z="0.2229827" />
+		<Element id="6" type="1-Hydrogen" x="-2.534291" y="-0.8274846" z="-0.3826138" />
+		<Element id="7" type="1-Hydrogen" x="-1.15221" y="-1.672089" z="1.769217" />
+		<Element id="8" type="1-Hydrogen" x="1.371663" y="-0.8203773" z="2.167734" />
+		<Element id="9" type="1-Hydrogen" x="2.535947" y="0.8235756" z="0.3800493" />
+		<Element id="10" type="1-Hydrogen" x="1.162149" y="1.648698" z="-1.784603" />
+		<Element id="11" type="1-Hydrogen" x="-1.38326" y="0.8476784" z="-2.149785" />
 	</Elements>
 	<Bonds>
-		<Bond firstElement="0" secondElement="1" bondOrder="2" />
-		<Bond firstElement="0" secondElement="2" bondOrder="1" />
-		<Bond firstElement="1" secondElement="3" bondOrder="1" />
-		<Bond firstElement="3" secondElement="4" bondOrder="2" />
-		<Bond firstElement="4" secondElement="5" bondOrder="1" />
-		<Bond firstElement="5" secondElement="2" bondOrder="2" />
-		<Bond firstElement="0" secondElement="6" bondOrder="1" />
-		<Bond firstElement="1" secondElement="7" bondOrder="1" />
-		<Bond firstElement="3" secondElement="8" bondOrder="1" />
-		<Bond firstElement="4" secondElement="9" bondOrder="1" />
-		<Bond firstElement="5" secondElement="10" bondOrder="1" />
-		<Bond firstElement="2" secondElement="11" bondOrder="1" />
+		<Bond firstElement="0" secondElement="1" bondOrder="1" />
+		<Bond firstElement="0" secondElement="2" bondOrder="2" />
+		<Bond firstElement="1" secondElement="3" bondOrder="2" />
+		<Bond firstElement="3" secondElement="4" bondOrder="1" />
+		<Bond firstElement="2" secondElement="5" bondOrder="1" />
+		<Bond firstElement="5" secondElement="4" bondOrder="2" />
+		<Bond firstElement="1" secondElement="6" bondOrder="1" />
+		<Bond firstElement="3" secondElement="7" bondOrder="1" />
+		<Bond firstElement="4" secondElement="8" bondOrder="1" />
+		<Bond firstElement="5" secondElement="9" bondOrder="1" />
+		<Bond firstElement="2" secondElement="10" bondOrder="1" />
+		<Bond firstElement="0" secondElement="11" bondOrder="1" />
 	</Bonds>
 	<LonePairs />
 </Molecule>

@@ -39,8 +39,8 @@ public class creationUser : MonoBehaviour
     void HandleKeyInput()
     {
         HandleResetCamera();
-        if (Input.GetKeyDown(KeyCode.S) && Input.GetKey(KeyCode.LeftControl)) CreationFunctions.Save(); // CTRL+S
-        if (Input.GetKeyDown(KeyCode.O) && Input.GetKey(KeyCode.LeftControl)) CreationFunctions.Load(); // CTRL+O
+        if (Input.GetKeyDown(KeyCode.S) && Input.GetKey(KeyCode.LeftShift)) CreationFunctions.Save(); // SHIFT+S
+        if (Input.GetKeyDown(KeyCode.O) && Input.GetKey(KeyCode.LeftShift)) CreationFunctions.Load(); // SHIFT+O
         if (Input.GetKeyDown(KeyCode.P)) CreationFunctions.ToggleLonePairVisibility();
         if (Input.GetKeyDown(KeyCode.B)) CreationFunctions.CreateBond();
     }
