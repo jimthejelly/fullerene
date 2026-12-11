@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,12 +30,13 @@ public class creationMenu : MonoBehaviour
 
     private Scene scene;
     
-    /// <summary>
-    /// Where the values of ElementMaterials.csv are stored at runtime.
-    /// Used to determine what material an element should have.
-    /// </summary>
+    /// <summary> Where the values of ElementMaterials.csv are stored at runtime.
+    /// Used to determine what material an element should have. </summary>
     private string[] elementMaterials;
 
+    /// <param name="id"> The element ID for which to get the material. (One-indexed; e.g. Oxygen=8.) </param>
+    /// <returns> The name of the material associated with that atomic number. </returns>
+    /// <exception cref="IndexOutOfRangeException"> If an invalid id is given. </exception>
     public string GetElementMaterial(int id)
     {
         // keep in mind atomic numbers start at 1
@@ -47,6 +46,7 @@ public class creationMenu : MonoBehaviour
         return elementMaterials[id - 1];
     }
 
+    /// <summary> The path to the element material file. </summary>
     private const string elementMaterialFileLocation =
         "Assets/Resources/Materials/ElementMaterials.csv";
 
